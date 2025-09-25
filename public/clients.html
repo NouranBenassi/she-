@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clients</title>
+  <link rel="stylesheet" href="style-clients.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <h1>Our Clients</h1>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="orders.html">Orders</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Client Form -->
+  <main>
+    <div class="clients">
+      <h2>Add New Client</h2>
+      <form id="clientForm">
+        <input type="text" id="name" placeholder="Name" required><br>
+        <input type="email" id="email" placeholder="Email" required><br>
+        <input type="text" id="phone" placeholder="Phone" required><br>
+        <input type="text" id="address" placeholder="Address" required><br>
+        <button type="submit">Add Client</button>
+      </form>
+
+      <h2>Client List</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="clientTableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 My E-commerce Site. All rights reserved.</p>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    function addToCart(productId, price) {
+      const clientId = 1; // Assuming client_id = 1 for now (can be dynamic)
+      const quantity = 1; // Assuming 1 item for now (can be dynamic)
+      const totalPrice = price * quantity;
+  
+      // Sending data to the backend API to create an order
+      fetch('http://localhost:3000/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          client_id: clientId,
+          product_id: productId,
+          quantity: quantity,
+          total_price: totalPrice
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert('Product added to orders!');
+        console.log(data);
+      })
+      .catch(err => console.error('Order failed:', err));
+    }
+  </script>
+  <script src="clients.js"></script>
+</body>
+</html>

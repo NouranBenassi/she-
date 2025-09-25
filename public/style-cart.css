@@ -1,0 +1,140 @@
+/* General Styles */
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f5f5f5; /* Light gray background */
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* Container */
+  .container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 50px auto;
+    padding: 30px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Header */
+  h1 {
+    color: hsl(299, 80%, 85%); /* Professional Blue */
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 600;
+  }
+  
+  /* Table Styles */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 16px;
+  }
+  
+  table th, table td {
+    padding: 15px;
+    text-align: left;
+    border: 1px solid #e0e0e0;
+    color: #333;
+  }
+  
+  table th {
+    background-color:hsl(299, 80%, 85%); /* Soft Blue */
+    color: white;
+    font-weight: 600;
+  }
+  
+  table tr:nth-child(even) {
+    background-color: #f9fafb;
+  }
+  
+  table tr:hover {
+    background-color: #f0f4ff;
+    cursor: pointer;
+  }
+  
+  /* Cart Total Section */
+  #cartTotal {
+    text-align: right;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 20px;
+  }
+  
+  #totalPrice {
+    color: hsl(299, 80%, 85%); /* Soft Pink */
+  }
+  
+  /* Button Styles */
+  button {
+    background-color: hsl(299, 80%, 85%); /* Professional Blue */
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  button:hover {
+    background-color:hsl(299, 80%, 85%); /* Darker Blue */
+    transform: translateY(-2px);
+  }
+  
+  button:active {
+    background-color:hsl(299, 80%, 85%); /* Even Darker Blue */
+    transform: translateY(1px);
+  }
+  
+  button:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px hsl(299, 80%, 85%); /* Subtle glow on focus */
+  }
+  
+  /* Table Row Action Buttons */
+  button.delete {
+    background-color: hsl(299, 80%, 85%); /* Red for delete */
+    color: white;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  button.delete:hover {
+    background-color:hsl(299, 80%, 85%);
+  }
+  
+  button.delete:focus {
+    outline: none;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .container {
+      width: 95%;
+      padding: 20px;
+    }
+  
+    h1 {
+      font-size: 24px;
+    }
+  
+    table th, table td {
+      padding: 10px;
+      font-size: 14px;
+    }
+  
+    button {
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+  }
+  

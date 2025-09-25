@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart</title>
+  <link rel="stylesheet" href="style-cart.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Your Cart</h1>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Quantity</th>
+          <th>Price</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="cartTable"></tbody>
+    </table>
+
+    <div id="cartTotal">
+      <p>Total Price: <span id="totalPrice">0</span></p>
+    </div>
+
+    <button id="orderButton">Order</button>
+  </div>
+
+  <script>
+    let cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function displayCart() {
+      const cartTable = document.getElementById('cartTable');
+      const totalPriceElement = document.getElementById('totalPrice');
+      cartTable.innerHTML = '';
+
+      let totalPrice = 0;
+
+      cartItems.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.productId}</td>
+          <td>${item.quantity}</td>
+          <td>${item.price}</td>
+          <td>${item.total}</td>
+          <td><button onclick="deleteItem(${index})">Delete</button></td>
+        `;
+        cartTable.appendChild(row);
+        totalPrice += item.total;
+      });
+
+      totalPriceElement.textContent = totalPrice;
+    }
+
+    function deleteItem(index) {
+      cartItems.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cartItems));
+      displayCart();
+    }
+
+    function placeOrder() {
+      if (cartItems.length > 0) {
+        const order = {
+          client_id: 1,  // Example: you should replace it with the actual client ID
+          products: cartItems.map(item => ({
+            product_id: item.productId,
+            quantity: item.quantity,
+            price: item.price
+          })),
+          total_price: cartItems.reduce((sum, item) => sum + item.total, 0)
+        };
+
+        // Send the order to your backend (server-side route)
+        fetch('http://localhost:3000/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.message) {
+            alert('Order placed successfully!');
+            localStorage.removeItem('cart');
+            cartItems = [];
+            displayCart();
+            window.location.href = 'orders.html'; // Redirect to orders page
+          }
+        })
+        .catch(error => {
+          console.error('Error placing order:', error);
+          alert('Failed to place order.');
+        });
+      } else {
+        alert('Your cart is empty!');
+      }
+    }
+
+    document.getElementById('orderButton').addEventListener('click', placeOrder);
+    window.onload = displayCart;
+  </script>
+</body>
+</html>

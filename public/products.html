@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Products</title>
+  <link rel="stylesheet" href="style-products.css" />
+  <style>
+    .search-bar {
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .search-bar input {
+      width: 100%;
+      padding: 8px;
+      font-size: 16px;
+    }
+    .product {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .product img {
+      max-width: 100px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Products</h1>
+
+    <!-- Search bar -->
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Search for products..." />
+    </div>
+
+    <!-- Add Product Form -->
+    <form id="add-product-form">
+      <h2>Add New Product</h2>
+      <input type="text" id="product-name" placeholder="Name" required />
+      <input type="text" id="product-description" placeholder="Description" required />
+      <input type="number" id="product-price" placeholder="Price" required />
+      <input type="number" id="product-stock" placeholder="Stock" required />
+      <input type="text" id="product-image" placeholder="Image URL" />
+      <button type="submit">Add Product</button>
+    </form>
+
+    <hr />
+
+    <!-- Dynamically loaded products -->
+    <div id="product-list" class="product-list"></div>
+
+    <a href="cart.html">Go to Cart</a>
+  </div>
+
+  <script>
+    function loadProducts() {
+      fetch('http://localhost:3000/products')
+        .then(response => response.json())
+        .then(products => {
+          const productListContainer = document.getElementById('product-list');
+          productListContainer.innerHTML = ''; // Clear the product list before updating
+
+          products.forEach(product => {
+            const productElement = document.createElement('div');
+            productElement.classList.add('product');
+            productElement.setAttribute('data-id', product.id);
+            productElement.setAttribute('data-name', (product.name || '').toLowerCase()); // For search
+
+            const imageUrl = product.image || 'product.webp'; // Default image if not provided
+            const productName = product.name || 'Skin care '; // Default name if not provided
+            const productPrice = product.price || 'N/A';
+            const productDescription = product.description || 'No description available';
+            const productStock = product.stock || 'Out of stock';
+
+            // Dynamically creating the product element
+            productElement.innerHTML = `
+              <img src="${imageUrl}" alt="${productName}" class="product-image" />
+              <h3>${productName}</h3> <!-- Display the product name here -->
+              <p>Description: ${productDescription}</p>
+              <p>Price: ${productPrice}dt</p>
+              <p>Stock: ${productStock}</p>
+              <button class="add-to-cart" data-id="${product.id}" data-price="${product.price}">Add to Cart</button>
+              <button class="delete-product" data-id="${product.id}">Delete</button>
+            `;
+            productListContainer.appendChild(productElement);
+          });
+
+          addCartListeners();
+          addDeleteListeners();
+        })
+        .catch(error => {
+          console.error('Error fetching products:', error);
+        });
+    }
+
+    function addCartListeners() {
+      document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', () => {
+          const productId = button.getAttribute('data-id');
+          const productPrice = parseFloat(button.getAttribute('data-price'));
+          const quantity = 1;
+
+          let cart = JSON.parse(localStorage.getItem('cart')) || [];
+          const existingItem = cart.find(item => item.productId === productId);
+
+          if (existingItem) {
+            existingItem.quantity += 1;
+            existingItem.total = existingItem.quantity * existingItem.price;
+          } else {
+            cart.push({
+              productId,
+              quantity,
+              price: productPrice,
+              total: productPrice * quantity,
+            });
+          }
+
+          localStorage.setItem('cart', JSON.stringify(cart));
+          alert('Product added to cart!');
+        });
+      });
+    }
+
+    function addDeleteListeners() {
+      document.querySelectorAll('.delete-product').forEach(button => {
+        button.addEventListener('click', () => {
+          const productId = button.getAttribute('data-id');
+
+          fetch(`http://localhost:3000/products/${productId}`, {
+            method: 'DELETE',
+          })
+            .then(response => {
+              if (response.ok) {
+                alert('Product deleted');
+                loadProducts();
+              } else {
+                alert('Failed to delete product');
+              }
+            })
+            .catch(error => {
+              console.error('Error deleting product:', error);
+            });
+        });
+      });
+    }
+
+    document.getElementById('add-product-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById('product-name').value;
+      const description = document.getElementById('product-description').value;
+      const price = parseFloat(document.getElementById('product-price').value);
+      const stock = parseInt(document.getElementById('product-stock').value);
+      const image = document.getElementById('product-image').value || 'product.webp';
+
+      fetch('http://localhost:3000/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, description, price, stock, image })
+      })
+        .then(response => {
+          if (!response.ok) throw new Error('Failed to add product');
+          return response.json(); // Make sure to return the newly added product
+        })
+        .then(product => {
+          alert('Product added successfully!');
+          document.getElementById('add-product-form').reset();
+          loadProducts(); // Refresh the products list to display the new product
+        })
+        .catch(error => {
+          alert(error.message);
+        });
+    });
+
+    // Search filter
+    document.getElementById('search-input').addEventListener('input', function () {
+      const query = this.value.toLowerCase();
+      document.querySelectorAll('.product').forEach(product => {
+        const name = product.getAttribute('data-name') || '';
+        product.style.display = name.includes(query) ? '' : 'none';
+      });
+    });
+
+    // Initial load
+    loadProducts();
+  </script>
+</body>
+</html>
